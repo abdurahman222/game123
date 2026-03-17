@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة: طريقك إلى الهوية</title>
+    <style>
+        /* نفس التنسيقات السابقة */
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #1e3c3f 0%, #315d5f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 15px;
+        }
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 0 2px #d4af37 inset;
+            padding: 25px;
+            border: 1px solid #b9995c;
+        }
+        h1 {
+            text-align: center;
+            color: #2b4f3b;
+            font-size: 2.2rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0 #e0c085;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .stats-panel {
+            background: #25423d;
+            border-radius: 60px;
+            padding: 20px 15px;
+            color: #f7e9c3;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px 30px;
+            margin-bottom: 25px;
+            border: 2px solid #c9a459;
+            box-shadow: inset 0 0 10px #1e2f2a;
+        }
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.3rem;
+            background: #3b5e53;
+            padding: 5px 18px;
+            border-radius: 40px;
+            box-shadow: 0 4px 0 #1f332c;
+        }
+        .stat-value {
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+            color: #fadf9e;
+        }
+        .age-tag {
+            background: #b68b40;
+            padding: 8px 25px;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #1f2d23;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: 2px solid #e9c47e;
+        }
+        .event-box {
+            background: #faf1dd;
+            border-radius: 60px;
+            padding: 35px 25px;
+            margin: 10px 0 20px;
+            border: 3px solid #a48145;
+            box-shadow: 0 10px 0 #6d4f2c;
+            font-size: 1.5rem;
+            text-align: center;
+            line-height: 1.7;
+            color: #2d3e34;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .event-box .emoji-bg {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(5px 5px 0 #c7a15e);
+        }
+        .choices-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0 15px;
+        }
+        .choice-btn {
+            background: #4d7b6b;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            padding: 20px 25px;
+            border-radius: 120px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 6px solid #2b4f3f;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 8px 0 #1b352b;
+        }
+        .choice-btn:hover {
+            background: #5f947f;
+            transform: translateY(-2px);
+            border-bottom-width: 8px;
+        }
+        .choice-btn:active {
+            transform: translateY(6px);
+            border-bottom-width: 2px;
+            box-shadow: 0 2px 0 #1b352b;
+        }
+        .reset-btn {
+            background: #ab7e4b;
+            border: none;
+            color: #1f2a1c;
+            font-size: 1.5rem;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            width: fit-content;
+            margin: 20px auto 0;
+            border-bottom: 5px solid #6f4f2c;
+            box-shadow: 0 5px 0 #4e3a1f;
+            transition: 0.1s;
+        }
+        .reset-btn:hover {
+            background: #c79a5e;
+        }
+        .footer-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            font-size: 1.3rem;
+            color: #3e5a4b;
+            background: #ebdbba;
+            padding: 10px 25px;
+            border-radius: 40px;
+        }
+        .hidden-stats {
+            opacity: 0.6;
+            font-size: 1rem;
+            background: #b9a585;
+            padding: 4px 15px;
+            border-radius: 30px;
+        }
+        @media (max-width: 600px) {
+            .stat-item { font-size: 1rem; padding: 5px 12px; }
+            .event-box { font-size: 1.2rem; padding: 25px 15px; }
+            .choice-btn { font-size: 1.2rem; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <h1>
+            <span>🗺️</span> اختر حياتك <span>⚖️</span>
+        </h1>
+        <div class="stats-panel" id="statsPanel"></div>
+        <div id="ageDisplay" class="age-tag">👶 مرحلة الشباب</div>
+        <div id="eventBox" class="event-box">
+            <div class="emoji-bg">🤔</div>
+            <div id="eventText">جار تحميل اللعبة...</div>
+        </div>
+        <div id="choicesContainer" class="choices-area"></div>
+        <button id="resetButton" class="reset-btn">🔄 ابدأ من جديد</button>
+        <div class="footer-info">
+            <span>💡 اختياراتك تصنعك</span>
+            <span class="hidden-stats" id="hiddenHint">🌌 بصمتك الخفية</span>
+        </div>
+    </div>
+    <script>
+        (function() {
+            // ---------- الإحصائيات الأساسية ----------
+            let stats = {
+                الذكاء: 5,
+                السعادة: 5,
+                المال: 5,
+                العلاقات: 5,
+                الصحة: 5,
+                التوتر: 5
+            };
+
+            // ---------- النقاط الخفية ----------
+            let hidden = {
+                تعاطف: 0,
+                عقلانية: 0,
+                جرأة: 0,
+                مصلحة: 0,
+                سلام: 0,
+                عزلة: 0
+            };
+
+            // ---------- نقاط الديانات (مخفية تماماً) ----------
+            let religionPoints = {
+                مسلم: 0,
+                مسيحي: 0,
+                يهودي: 0,
+                ملحد: 0
+            };
+
+            // متغيرات الحالة
+            let currentStage = 'شباب'; 
+            let currentEventIndex = 0;
+            let eventsList = [];
+            let gameOver = false;
+            let suicideMessage = '💔 لم يحتمل قلبك التوتر... انتحرت.';
+
+            // ---------- تعريف الأحداث (25 حدثاً، بخيارات محايدة ظاهرياً) ----------
+            const youthBaseEvents = [
+                { // حدث 1
+                    text: 'تخرجت من المدرسة الثانوية، وأمامك فرصة للدراسة الجامعية أو العمل.',
+                    emoji: '🎓',
+                    choices: [
+                        { text: 'التحق بالجامعة - تخصص طب', effects: { الذكاء: +3, المال: -2, التوتر: +2, العلاقات: -1 }, hiddenEffects: { عقلانية: +2, مصلحة: +1 }, religion: {} },
+                        { text: 'التحق بكلية الآداب', effects: { الذكاء: +2, السعادة: +2, العلاقات: +2, المال: -3 }, hiddenEffects: { تعاطف: +3, سلام: +1 }, religion: {} },
+                        { text: 'ابدأ العمل في متجر', effects: { المال: +3, الذكاء: -1, التوتر: +1, الصحة: -1 }, hiddenEffects: { مصلحة: +3, جرأة: +1 }, religion: {} },
+                        { text: 'سافر حول العالم لمدة عام', effects: { السعادة: +4, العلاقات: +3, المال: -4, الذكاء: +1 }, hiddenEffects: { جرأة: +4, عزلة: -1 }, religion: {} }
+                    ]
+                },
+                { // حدث 2
+                    text: 'صديقك المفضل يمر بضيق مالي ويطلب منك مساعدته.',
+                    emoji: '🤝',
+                    choices: [
+                        { text: 'أساعده بكل ما أملك', effects: { العلاقات: +4, المال: -3, السعادة: +2 }, hiddenEffects: { تعاطف: +4, مصلحة: -2 }, religion: { مسلم: 0, مسيحي: 1, يهودي: 0, ملحد: -1 } },
+                        { text: 'أقرضه نصف ما يطلبه', effects: { العلاقات: +2, المال: -1, التوتر: -1 }, hiddenEffects: { تعاطف: +2, عقلانية: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 1, ملحد: 0 } },
+                        { text: 'أنصحه بالتوجه للبنك', effects: { العلاقات: -2, المال: 0 }, hiddenEffects: { عقلانية: +3, مصلحة: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 1 } },
+                        { text: 'أتجاهل طلبه', effects: { العلاقات: -4, التوتر: -2, المال: +2 }, hiddenEffects: { عزلة: +3, مصلحة: +3 }, religion: { مسلم: -1, مسيحي: -1, يهودي: -1, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 3 (ديني مخفي)
+                    text: 'تمر بجوار مكان للعبادة وتسمع أصواتاً هادئة.',
+                    emoji: '🕊️',
+                    choices: [
+                        { text: 'أشعر بالفضول وأدخل', effects: { السعادة: +1, التوتر: -1 }, hiddenEffects: { سلام: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: -2 } },
+                        { text: 'لا وقت لدي، أمضي', effects: { عقلانية: +1 }, hiddenEffects: { عقلانية: +1 }, religion: { مسلم: -1, مسيحي: -1, يهودي: -1, ملحد: 2 } },
+                        { text: 'أتأمل في الطبيعة بدلاً من ذلك', effects: { السعادة: +2, الذكاء: +1 }, hiddenEffects: { سلام: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 1 } }
+                    ]
+                },
+                { // حدث 4
+                    text: 'والدك مريض ويحتاج لرعاية مستمرة، وأنت مشغول ببناء مستقبلك.',
+                    emoji: '👨‍👦',
+                    choices: [
+                        { text: 'أؤجل طموحاتي وأعتني به', effects: { العلاقات: +4, السعادة: -1, المال: -2, الصحة: +1 }, hiddenEffects: { تعاطف: +4, سلام: +1 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 1, ملحد: -1 } },
+                        { text: 'أوظف ممرضاً وأزوره أسبوعياً', effects: { المال: -3, العلاقات: +2, التوتر: -1 }, hiddenEffects: { عقلانية: +2, مصلحة: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 0 } },
+                        { text: 'أستمر في حياتي وأتمنى له الشفاء', effects: { العلاقات: -3, التوتر: +2, السعادة: -2 }, hiddenEffects: { عزلة: +3, مصلحة: +2 }, religion: { مسلم: -2, مسيحي: -2, يهودي: -1, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 5
+                    text: 'تمر بأزمة وجودية: ما معنى الحياة؟',
+                    emoji: '🌌',
+                    choices: [
+                        { text: 'أجد المعنى في خدمة الآخرين', effects: { العلاقات: +2, السعادة: +2 }, hiddenEffects: { تعاطف: +3, سلام: +1 }, religion: { مسلم: 1, مسيحي: 2, يهودي: 1, ملحد: -1 } },
+                        { text: 'المعنى في العلم والمعرفة', effects: { الذكاء: +3 }, hiddenEffects: { عقلانية: +3 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 1, ملحد: 2 } },
+                        { text: 'لا معنى للحياة، فقط أعيش', effects: { السعادة: -2 }, hiddenEffects: { عزلة: +2 }, religion: { مسلم: -2, مسيحي: -2, يهودي: -2, ملحد: 3 } }
+                    ]
+                },
+                { // حدث 6
+                    text: 'تكتشف موهبة فنية لديك (رسم أو موسيقى).',
+                    emoji: '🎨',
+                    choices: [
+                        { text: 'أطور موهبتي وأحترفها', effects: { السعادة: +3, المال: -1, الذكاء: +1 }, hiddenEffects: { جرأة: +2, سلام: +2 }, religion: { مسلم: 0, مسيحي: 1, يهودي: 0, ملحد: 0 } },
+                        { text: 'أهتم بها كهواية فقط', effects: { السعادة: +2 }, hiddenEffects: { تعاطف: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 0 } },
+                        { text: 'لا وقت لهذه الرفاهيات', effects: { الذكاء: +1, السعادة: -2 }, hiddenEffects: { عقلانية: +2, عزلة: +1 }, religion: { مسلم: -1, مسيحي: -1, يهودي: -1, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 7
+                    text: 'تتاح لك فرصة التطوع في مشروع بيئي.',
+                    emoji: '🌳',
+                    choices: [
+                        { text: 'أشارك بحماس', effects: { العلاقات: +2, السعادة: +2, الصحة: +1 }, hiddenEffects: { تعاطف: +3, سلام: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: -1 } },
+                        { text: 'أتبرع بالمال فقط', effects: { المال: -2, العلاقات: +1 }, hiddenEffects: { مصلحة: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 0 } },
+                        { text: 'أعتذر بسبب انشغالي', effects: { عقلانية: +1 }, hiddenEffects: { عزلة: +1 }, religion: { مسلم: -1, مسيحي: -1, يهودي: -1, ملحد: 1 } }
+                    ]
+                },
+                { // حدث 8
+                    text: 'تحصل على أول وظيفة صيفية، لكنها مرهقة.',
+                    emoji: '💪',
+                    choices: [
+                        { text: 'أعمل بجد وأوفر المال', effects: { المال: +3, الصحة: -2, التوتر: +2 }, hiddenEffects: { مصلحة: +3, عقلانية: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 1 } },
+                        { text: 'أعمل نصف الوقت وأستمتع بالصيف', effects: { المال: +1, السعادة: +2, الصحة: +1 }, hiddenEffects: { سلام: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 0, ملحد: 0 } },
+                        { text: 'أرفض العمل وأبحث عن شيء أفضل', effects: { المال: 0, الذكاء: +1 }, hiddenEffects: { عقلانية: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 1 } }
+                    ]
+                }
+            ];
+
+            const adultBaseEvents = [
+                { // حدث 9
+                    text: 'عرض عليك ترقية كبيرة ولكن تتطلب الانتقال لمدينة بعيدة عن العائلة.',
+                    emoji: '💼',
+                    choices: [
+                        { text: 'أقبل الترقية وأنتقل', effects: { المال: +5, الذكاء: +2, العلاقات: -4, التوتر: +3 }, hiddenEffects: { مصلحة: +4, جرأة: +2, عزلة: +2 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 0, ملحد: 1 } },
+                        { text: 'أرفض الترقية وأبقى مع العائلة', effects: { العلاقات: +4, السعادة: +3, المال: -2 }, hiddenEffects: { تعاطف: +4, سلام: +3 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 1, ملحد: -2 } },
+                        { text: 'أتفاوض على عمل عن بعد', effects: { المال: +2, العلاقات: +1, التوتر: -2, الذكاء: +1 }, hiddenEffects: { عقلانية: +3, سلام: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 0 } }
+                    ]
+                },
+                { // حدث 10
+                    text: 'طفلك يعاني في المدرسة ويحتاج لدروس خصوصية، لكنك مشغول.',
+                    emoji: '👨‍👩‍👧',
+                    choices: [
+                        { text: 'أخصص وقتاً يومياً لتعليمه بنفسي', effects: { العلاقات: +4, الذكاء: +1, التوتر: +3, الصحة: -1 }, hiddenEffects: { تعاطف: +4, عقلانية: -1 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 1, ملحد: -1 } },
+                        { text: 'أوظف مدرساً خصوصياً', effects: { المال: -3, العلاقات: +1, التوتر: -2 }, hiddenEffects: { مصلحة: +2, عقلانية: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 0 } },
+                        { text: 'أعتقد أنها مرحلة وتعدي', effects: { العلاقات: -3, التوتر: -1 }, hiddenEffects: { عزلة: +2, مصلحة: +1 }, religion: { مسلم: -2, مسيحي: -2, يهودي: -1, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 11 (ديني مخفي)
+                    text: 'تدعوك مجموعة من الجيران لحفل عشاء تعارف.',
+                    emoji: '🍽️',
+                    choices: [
+                        { text: 'أذهب وأتعرف على الجميع', effects: { العلاقات: +2, السعادة: +1 }, hiddenEffects: { سلام: +1 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: -1 } },
+                        { text: 'أعتذر بسبب انشغالي', effects: { العلاقات: -2 }, hiddenEffects: { عزلة: +2 }, religion: { مسلم: -1, مسيحي: -1, يهودي: -1, ملحد: 2 } },
+                        { text: 'أحضر هدية بسيطة', effects: { العلاقات: +3, المال: -1 }, hiddenEffects: { تعاطف: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: 0 } }
+                    ]
+                },
+                { // حدث 12
+                    text: 'تمر بصعوبات مالية وقد تخسر منزلك.',
+                    emoji: '🏚️',
+                    choices: [
+                        { text: 'أطلب المساعدة من العائلة', effects: { العلاقات: +2, المال: +3, التوتر: -2 }, hiddenEffects: { تعاطف: -1, عقلانية: +1 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 0, ملحد: -1 } },
+                        { text: 'أقترض من البنك', effects: { المال: +4, التوتر: +3, الصحة: -1 }, hiddenEffects: { مصلحة: +2, جرأة: +1 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 2, ملحد: 1 } },
+                        { text: 'أبيع بعض الممتلكات', effects: { المال: +2, السعادة: -2 }, hiddenEffects: { عقلانية: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 0 } }
+                    ]
+                },
+                { // حدث 13
+                    text: 'صديق قديم يعرض عليك فرصة استثمار في شركة ناشئة.',
+                    emoji: '📈',
+                    choices: [
+                        { text: 'أستثمر كل مدخراتي', effects: { المال: -5, الذكاء: +2 }, hiddenEffects: { جرأة: +4, مصلحة: +3 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 2, ملحد: 1 } },
+                        { text: 'أستثمر جزءاً بسيطاً', effects: { المال: -1, الذكاء: +1 }, hiddenEffects: { عقلانية: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 1, ملحد: 0 } },
+                        { text: 'أرفض العرض', effects: { المال: 0, العلاقات: -1 }, hiddenEffects: { سلام: +1 }, religion: { مسلم: 1, مسيحي: 1, يهودي: -1, ملحد: -1 } }
+                    ]
+                },
+                { // حدث 14
+                    text: 'تمر بمشكلة مع شريك الحياة بسبب اختلاف وجهات النظر.',
+                    emoji: '💔',
+                    choices: [
+                        { text: 'أتنازل وأحاول التفاهم', effects: { العلاقات: +3, السعادة: -1, التوتر: +1 }, hiddenEffects: { تعاطف: +3, سلام: +2 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 1, ملحد: -2 } },
+                        { text: 'أتمسك برأيي', effects: { العلاقات: -3, الذكاء: +1 }, hiddenEffects: { عقلانية: +2, عزلة: +2 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 0, ملحد: 2 } },
+                        { text: 'أطلب استشارة مختص', effects: { العلاقات: +2, المال: -2, الذكاء: +1 }, hiddenEffects: { عقلانية: +3 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 1 } }
+                    ]
+                },
+                { // حدث 15
+                    text: 'تشعر بملل وروتين في حياتك، وتفكر في تغيير جذري.',
+                    emoji: '🔄',
+                    choices: [
+                        { text: 'أغير وظيفتي وأبدأ من جديد', effects: { المال: -3, الذكاء: +2, التوتر: +3, السعادة: +2 }, hiddenEffects: { جرأة: +4 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 0, ملحد: 2 } },
+                        { text: 'أسافر لقضاء عطلة طويلة', effects: { المال: -2, السعادة: +3, الصحة: +1 }, hiddenEffects: { سلام: +3 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: 0 } },
+                        { text: 'أمارس هواية جديدة', effects: { السعادة: +2, العلاقات: +1 }, hiddenEffects: { تعاطف: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 0 } }
+                    ]
+                },
+                { // حدث 16
+                    text: 'تفكر في شراء منزل، لكن الأسعار مرتفعة.',
+                    emoji: '🏠',
+                    choices: [
+                        { text: 'أشتري وأتحمل الدين', effects: { المال: -5, العلاقات: +1, التوتر: +3 }, hiddenEffects: { مصلحة: +2, جرأة: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 2, ملحد: 1 } },
+                        { text: 'أنتظر وأدخر أكثر', effects: { المال: +1, التوتر: -1, الذكاء: +1 }, hiddenEffects: { عقلانية: +3 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 1, ملحد: 0 } },
+                        { text: 'أشتري منزلاً صغيراً', effects: { المال: -3, السعادة: +2 }, hiddenEffects: { سلام: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 0, ملحد: -1 } }
+                    ]
+                },
+                { // حدث 17
+                    text: 'يكتشف أن صديقاً مقرباً يخون ثقتك.',
+                    emoji: '🗣️',
+                    choices: [
+                        { text: 'أواجهه وأحل المشكلة', effects: { العلاقات: +2, التوتر: +2, الذكاء: +1 }, hiddenEffects: { عقلانية: +2, جرأة: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 0, ملحد: 1 } },
+                        { text: 'أقطع علاقتي به', effects: { العلاقات: -3, التوتر: -2 }, hiddenEffects: { عزلة: +3, مصلحة: +1 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 0, ملحد: 2 } },
+                        { text: 'أسامحه دون مواجهة', effects: { العلاقات: +1, السعادة: -1 }, hiddenEffects: { تعاطف: +3, سلام: +2 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 1, ملحد: -2 } }
+                    ]
+                }
+            ];
+
+            const seniorBaseEvents = [
+                { // حدث 18
+                    text: 'صحتك بدأت تتراجع، وتفكر في التقاعد.',
+                    emoji: '👴',
+                    choices: [
+                        { text: 'أتقاعد وأتفرغ للعائلة والهوايات', effects: { الصحة: +3, السعادة: +4, المال: -3, العلاقات: +2 }, hiddenEffects: { سلام: +5, تعاطف: +2 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 1, ملحد: -1 } },
+                        { text: 'أستمر في العمل جزئياً', effects: { المال: +1, الذكاء: +1, الصحة: -2, التوتر: +1 }, hiddenEffects: { عقلانية: +2, مصلحة: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 1, ملحد: 1 } },
+                        { text: 'لا أستطيع التقاعد، مازلت أحتاج المال', effects: { المال: +2, الصحة: -4, التوتر: +4, السعادة: -3 }, hiddenEffects: { مصلحة: +4, عزلة: +2 }, religion: { مسلم: -2, مسيحي: -2, يهودي: 0, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 19
+                    text: 'يكتشف الأبناء أن لديك ثروة خفية لم تخبرهم عنها.',
+                    emoji: '💰',
+                    choices: [
+                        { text: 'أوزعها عليهم جميعاً', effects: { العلاقات: +5, السعادة: +3, المال: -5 }, hiddenEffects: { تعاطف: +5, مصلحة: -3 }, religion: { مسلم: 2, مسيحي: 2, يهودي: -1, ملحد: -1 } },
+                        { text: 'أوصي بجزء كبير لجمعية خيرية', effects: { السعادة: +4, العلاقات: -1, المال: -4 }, hiddenEffects: { سلام: +4, عقلانية: +2 }, religion: { مسلم: 3, مسيحي: 3, يهودي: 2, ملحد: -2 } },
+                        { text: 'أخفيها حتى النهاية', effects: { العلاقات: -4, التوتر: +2, المال: 0 }, hiddenEffects: { عزلة: +4, مصلحة: +3 }, religion: { مسلم: -3, مسيحي: -3, يهودي: 0, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 20 (ديني مخفي)
+                    text: 'تفكر في بناء شيء يبقى بعدك.',
+                    emoji: '🏛️',
+                    choices: [
+                        { text: 'أساهم في مشروع مجتمعي', effects: { المال: -2, العلاقات: +2 }, hiddenEffects: { سلام: +3 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 2, ملحد: -2 } },
+                        { text: 'أؤسس منحة تعليمية', effects: { المال: -2, الذكاء: +1 }, hiddenEffects: { عقلانية: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 2, ملحد: 1 } },
+                        { text: 'لا شيء، الحياة قصيرة', effects: { المال: 0, العلاقات: -1 }, hiddenEffects: { عزلة: +2 }, religion: { مسلم: -2, مسيحي: -2, يهودي: -2, ملحد: 3 } }
+                    ]
+                },
+                { // حدث 21
+                    text: 'أحد الأحفاد يسألك عن بداية الكون.',
+                    emoji: '👧',
+                    choices: [
+                        { text: 'أشرح له نظريات علمية', effects: { الذكاء: +2 }, hiddenEffects: { عقلانية: +2 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 0, ملحد: 2 } },
+                        { text: 'أحكي له قصصاً من التراث', effects: { العلاقات: +3, السعادة: +2 }, hiddenEffects: { تعاطف: +2 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 2, ملحد: -2 } },
+                        { text: 'أقول له إنها مسألة شخصية', effects: { عقلانية: +1 }, hiddenEffects: { عزلة: +1 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 1 } }
+                    ]
+                },
+                { // حدث 22
+                    text: 'تشعر بقرب النهاية، وتكتب وصيتك الأخيرة.',
+                    emoji: '📜',
+                    choices: [
+                        { text: 'أوصي ببساطة ووداع', effects: { السعادة: +2 }, hiddenEffects: { سلام: +2 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 2, ملحد: -2 } },
+                        { text: 'أوصي بتوزيع مالي على المحتاجين', effects: { المال: -5 }, hiddenEffects: { تعاطف: +3 }, religion: { مسلم: 3, مسيحي: 3, يهودي: 1, ملحد: -3 } },
+                        { text: 'أوصي بحرق جثتي ونثر الرماد', effects: { عقلانية: +2 }, hiddenEffects: { جرأة: +3 }, religion: { مسلم: -3, مسيحي: -3, يهودي: -3, ملحد: 4 } }
+                    ]
+                },
+                { // حدث 23
+                    text: 'تفقد أحد أصدقاء العمر.',
+                    emoji: '🕯️',
+                    choices: [
+                        { text: 'أحزن بشدة وأعتزل الناس', effects: { العلاقات: -3, السعادة: -4, التوتر: +2 }, hiddenEffects: { عزلة: +4 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 2 } },
+                        { text: 'أحتسبه عند الله وأدعو له', effects: { السعادة: +1, التوتر: -2 }, hiddenEffects: { سلام: +3, تعاطف: +2 }, religion: { مسلم: 3, مسيحي: 3, يهودي: 2, ملحد: -3 } },
+                        { text: 'أحتفل بذكراه وأتذكر أيامنا', effects: { العلاقات: +2, السعادة: -1 }, hiddenEffects: { تعاطف: +2 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: -1 } }
+                    ]
+                },
+                { // حدث 24
+                    text: 'تتأمل حياتك وتفكر فيما حققته.',
+                    emoji: '🤔',
+                    choices: [
+                        { text: 'أشعر بالرضا والامتنان', effects: { السعادة: +3, التوتر: -2 }, hiddenEffects: { سلام: +3 }, religion: { مسلم: 1, مسيحي: 1, يهودي: 1, ملحد: 0 } },
+                        { text: 'أندم على بعض القرارات', effects: { السعادة: -2, الذكاء: +1 }, hiddenEffects: { عقلانية: +2 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 1 } },
+                        { text: 'لا وقت للندم، أركز على الحاضر', effects: { عقلانية: +2, التوتر: +1 }, hiddenEffects: { جرأة: +2 }, religion: { مسلم: -1, مسيحي: -1, يهودي: 0, ملحد: 2 } }
+                    ]
+                },
+                { // حدث 25
+                    text: 'يطلب منك حفيدك نصيحة لحياته.',
+                    emoji: '🌟',
+                    choices: [
+                        { text: 'أنصحه بالتمسك بالقيم', effects: { العلاقات: +3, السعادة: +2 }, hiddenEffects: { تعاطف: +2, سلام: +2 }, religion: { مسلم: 2, مسيحي: 2, يهودي: 2, ملحد: -2 } },
+                        { text: 'أنصحه بالتعلم والاجتهاد', effects: { الذكاء: +1 }, hiddenEffects: { عقلانية: +3 }, religion: { مسلم: 0, مسيحي: 0, يهودي: 1, ملحد: 1 } },
+                        { text: 'أنصحه بأن يعيش حياته كما يريد', effects: { السعادة: +1 }, hiddenEffects: { جرأة: +2 }, religion: { مسلم: -1, مسيحي: -1, يهودي: -1, ملحد: 2 } }
+                    ]
+                }
+            ];
+
+            // دالة بناء قائمة الأحداث للمرحلة
+            function buildStageEvents(stage) {
+                if (stage === 'شباب') return [...youthBaseEvents];
+                else if (stage === 'بالغ') return [...adultBaseEvents];
+                else return [...seniorBaseEvents];
+            }
+
+            // دالة تحديث عرض الإحصائيات
+            function renderStats() {
+                const panel = document.getElementById('statsPanel');
+                panel.innerHTML = '';
+                const items = [
+                    { name: 'الذكاء', icon: '🧠', value: stats.الذكاء },
+                    { name: 'السعادة', icon: '😊', value: stats.السعادة },
+                    { name: 'المال', icon: '💰', value: stats.المال },
+                    { name: 'العلاقات', icon: '🤝', value: stats.العلاقات },
+                    { name: 'الصحة', icon: '❤️', value: stats.الصحة },
+                    { name: 'التوتر', icon: '⚡', value: stats.التوتر }
+                ];
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'stat-item';
+                    div.innerHTML = `<span>${item.icon}</span><span>${item.name}</span><span class="stat-value">${item.value}</span>`;
+                    panel.appendChild(div);
+                });
+                const totalHidden = hidden.تعاطف + hidden.عقلانية + hidden.جرأة + hidden.مصلحة + hidden.سلام + hidden.عزلة;
+                document.getElementById('hiddenHint').innerHTML = `🌌 بصمتك الخفية: ${totalHidden}`;
+            }
+
+            // دالة تطبيق تأثيرات الخيار
+            function applyEffects(effects, hiddenEffects = {}, religionEffects = {}) {
+                for (let [key, val] of Object.entries(effects)) {
+                    if (stats.hasOwnProperty(key)) {
+                        stats[key] = Math.max(0, Math.min(20, stats[key] + val));
+                    }
+                }
+                for (let [key, val] of Object.entries(hiddenEffects)) {
+                    if (hidden.hasOwnProperty(key)) {
+                        hidden[key] = Math.max(-10, Math.min(30, hidden[key] + val));
+                    }
+                }
+                for (let [rel, val] of Object.entries(religionEffects)) {
+                    if (religionPoints.hasOwnProperty(rel)) {
+                        religionPoints[rel] = Math.max(-20, Math.min(30, religionPoints[rel] + val));
+                    }
+                }
+                renderStats();
+            }
+
+            // دالة التحقق من إمكانية عرض خيار (بناءً على شروط الصفر)
+            function isChoiceAvailable(choice) {
+                const statsToCheck = ['الذكاء', 'السعادة', 'المال', 'العلاقات', 'الصحة', 'التوتر'];
+                for (let stat of statsToCheck) {
+                    if (stats[stat] <= 0 && choice.effects[stat] < 0) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            // دالة التحقق من الموت بسبب التوتر
+            function checkSuicide() {
+                if (stats.التوتر >= 15) {
+                    gameOver = true;
+                    document.getElementById('eventText').innerHTML = suicideMessage;
+                    document.querySelector('.emoji-bg').innerText = '💔';
+                    document.getElementById('choicesContainer').innerHTML = '';
+                    return true;
+                }
+                return false;
+            }
+
+            // دالة عرض الحدث الحالي
+            function showCurrentEvent() {
+                if (gameOver) return;
+
+                if (checkSuicide()) return;
+
+                if (currentEventIndex >= eventsList.length) {
+                    if (currentStage === 'شباب') {
+                        currentStage = 'بالغ';
+                        eventsList = buildStageEvents('بالغ');
+                        currentEventIndex = 0;
+                        document.getElementById('ageDisplay').innerText = '👨 مرحلة البلوغ';
+                    } else if (currentStage === 'بالغ') {
+                        currentStage = 'كبر';
+                        eventsList = buildStageEvents('كبر');
+                        currentEventIndex = 0;
+                        document.getElementById('ageDisplay').innerText = '👴 مرحلة الكبر';
+                    } else {
+                        endGame();
+                        return;
+                    }
+                }
+
+                const event = eventsList[currentEventIndex];
+                document.getElementById('eventText').innerText = event.text;
+                document.querySelector('.emoji-bg').innerText = event.emoji || '❓';
+
+                const choicesDiv = document.getElementById('choicesContainer');
+                choicesDiv.innerHTML = '';
+
+                const availableChoices = event.choices.filter(choice => isChoiceAvailable(choice));
+
+                if (availableChoices.length === 0) {
+                    endGame('💀 لقد انهارت حياتك...');
+                    return;
+                }
+
+                availableChoices.forEach((choice) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerHTML = `<span>${choice.text}</span>`;
+                    btn.onclick = () => {
+                        applyEffects(choice.effects, choice.hiddenEffects, choice.religion || {});
+                        currentEventIndex++;
+                        showCurrentEvent();
+                    };
+                    choicesDiv.appendChild(btn);
+                });
+            }
+
+            // نهاية اللعبة وعرض النتيجة (مع 15 لقباً)
+            function endGame(customMessage = null) {
+                if (gameOver) return;
+
+                gameOver = true;
+                if (customMessage) {
+                    document.getElementById('eventText').innerHTML = customMessage;
+                } else {
+                    document.getElementById('eventText').innerHTML = '⚖️ نهاية الرحلة... لنرى من أصبحت ⚖️';
+                }
+                document.querySelector('.emoji-bg').innerText = '🏁';
+                document.getElementById('choicesContainer').innerHTML = '';
+
+                // تحديد الديانة السائدة
+                const sortedReligions = Object.entries(religionPoints).sort((a, b) => b[1] - a[1]);
+                const topReligion = sortedReligions[0][0];
+                const secondScore = sortedReligions[1] ? sortedReligions[1][1] : -100;
+                let religionResult = topReligion;
+
+                if (sortedReligions[0][1] - secondScore < 2 && sortedReligions[0][1] < 5) {
+                    religionResult = 'باحث عن الحقيقة';
+                }
+
+                // تحديد اللقب من بين 15 لقباً
+                let result = 'الشخصية المتزنة';
+
+                if (hidden.تعاطف > 14 && stats.العلاقات > 14) result = '👑 القائد الاجتماعي';
+                else if (stats.الذكاء > 15 && hidden.عزلة > 8) result = '🧠 المفكر العميق';
+                else if (stats.المال > 15 && stats.التوتر > 14) result = '🔥 الناجح المحترق';
+                else if (stats.السعادة > 14 && stats.الصحة > 14) result = '🌸 الإنسان المتصالح';
+                else if (hidden.جرأة > 14 && stats.السعادة > 12) result = '🌱 صانع التغيير';
+                else if (stats.العلاقات < 6 && hidden.عزلة > 12) result = '🏝️ العاشق للعزلة';
+                else if (hidden.سلام > 14 && stats.التوتر < 6) result = '🧘 الحكيم الهادئ';
+                else if (hidden.مصلحة > 14 && stats.المال > 13) result = '💼 رجل الأعمال الناجح';
+                else if (stats.الذكاء > 14 && hidden.عزلة > 10) result = '📚 الفيلسوف المتأمل';
+                else if (stats.المال < 4 && hidden.سلام > 12) result = '🧘 الزاهد الروحاني';
+                else if (hidden.جرأة > 14 && stats.السعادة > 12) result = '🌍 المغامر الجريء';
+                else if (stats.العلاقات > 16 && hidden.تعاطف > 12) result = '💞 المحبوب شعبياً';
+                else if (stats.الصحة < 4 && stats.التوتر > 12 && stats.المال < 4) result = '⚔️ المكافح الصامد';
+                else if (stats.السعادة > 14 && stats.الذكاء < 7) result = '☁️ الحالم الرومانسي';
+                else if (hidden.عقلانية > 14 && hidden.مصلحة > 10) result = '📊 الواقعي العملي';
+
+                const finalHTML = `
+                    <div style="text-align: center; background: #e9dbbd; padding: 30px; border-radius: 50px;">
+                        <h2 style="color: #2c5f4a; font-size: 2.5rem;">${result}</h2>
+                        <p style="font-size: 1.8rem; margin: 20px 0;">الدين أو المعتقد: <strong>${religionResult}</strong></p>
+                        <p style="font-size: 1.4rem;">تعاطفك ${hidden.تعاطف}، عقلانيتك ${hidden.عقلانية}، جرأتك ${hidden.جرأة}.</p>
+                        <p style="font-size: 1.8rem;">✨ لم نختر شخصيتك... أنت من صنعها ✨</p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 20px; font-size: 1.2rem;">
+                            <span>🧠 ذكاء ${stats.الذكاء}</span> <span>😊 سعادة ${stats.السعادة}</span> <span>💰 مال ${stats.المال}</span>
+                            <span>🤝 علاقات ${stats.العلاقات}</span> <span>❤️ صحة ${stats.الصحة}</span> <span>⚡ توتر ${stats.التوتر}</span>
+                        </div>
+                        <div style="margin-top: 15px; font-size: 1rem; opacity: 0.7;">
+                            مسلم ${religionPoints.مسلم} | مسيحي ${religionPoints.مسيحي} | يهودي ${religionPoints.يهودي} | ملحد ${religionPoints.ملحد}
+                        </div>
+                    </div>
+                `;
+                document.getElementById('eventText').innerHTML = finalHTML;
+            }
+
+            // بدء اللعبة
+            function startGame() {
+                gameOver = false;
+                stats = { الذكاء: 5, السعادة: 5, المال: 5, العلاقات: 5, الصحة: 5, التوتر: 5 };
+                hidden = { تعاطف: 0, عقلانية: 0, جرأة: 0, مصلحة: 0, سلام: 0, عزلة: 0 };
+                religionPoints = { مسلم: 0, مسيحي: 0, يهودي: 0, ملحد: 0 };
+                renderStats();
+
+                currentStage = 'شباب';
+                eventsList = buildStageEvents('شباب');
+                currentEventIndex = 0;
+                document.getElementById('ageDisplay').innerText = '👶 مرحلة الشباب';
+                showCurrentEvent();
+            }
+
+            // إعادة التعيين
+            document.getElementById('resetButton').addEventListener('click', () => {
+                startGame();
+            });
+
+            // بدء اللعبة
+            startGame();
+        })();
+    </script>
+</body>
+</html>
